@@ -1,0 +1,5 @@
+# Só a página vai para a Vercel; scripts de desenvolvimento e o código do Apps Script ficam no repositório.
+.claude
+scripts
+apps-script
+README.md
