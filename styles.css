@@ -478,6 +478,8 @@ h3 { font-size: var(--font-card-title-size); font-weight: var(--font-card-title-
 .live__missing strong { color: var(--color-on-surface); }
 .live__days { display: grid; justify-items: center; text-align: center; padding-inline: var(--space-lg); border-inline-start: var(--border-width-thin) solid var(--cosmic-border-sheet); }
 .live__days-num { font-size: var(--font-streak-size); font-weight: var(--font-streak-weight); line-height: var(--font-streak-line-height); font-variant-numeric: tabular-nums; }
+.live__days-num [data-big] { display: inline-block; }
+.live__days-num .is-pop { animation: pop calc(var(--motion-duration-medium) * 2) var(--ease); }
 .live__days-num small { font-size: var(--font-title-size); color: var(--color-on-surface-variant); }
 .live__days-label { color: var(--color-on-surface-variant); font-size: var(--font-body-sm-size); }
 .live__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-md); color: var(--cosmic-inactive); font-size: var(--font-caption-size); }

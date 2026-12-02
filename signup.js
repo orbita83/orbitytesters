@@ -53,8 +53,21 @@
     else if (count < meta) missing.innerHTML = `Faltam <strong>${meta - count}</strong> ${meta - count === 1 ? "testador" : "testadores"} para a meta.`;
     else missing.innerHTML = "<strong>Meta batida!</strong> Mais testadores continuam ajudando a encontrar problemas.";
 
-    $("[data-day]").textContent = s?.dia ?? 0;
-    $("[data-day-label]").textContent = phase === "inscricoes" ? "o teste ainda não começou" : "dias de teste";
+    // Número grande: inscritos enquanto as inscrições estão abertas; dia do teste depois que ele abre.
+    const big = $("[data-big]");
+    const before = big.textContent;
+    if (phase === "inscricoes") {
+      big.textContent = count ?? "–";
+      $("[data-big-total]").textContent = `/${meta}`;
+      $("[data-big-label]").textContent = count === 0 ? "nenhum testador ainda" : count === 1 ? "testador inscrito" : "testadores inscritos";
+    } else {
+      big.textContent = s?.dia ?? 0;
+      $("[data-big-total]").textContent = "/14";
+      $("[data-big-label]").textContent = phase === "encerrado" ? "dias de teste concluídos" : "dias de teste";
+    }
+    if (before !== big.textContent && before !== "0" && !reduce.matches) {
+      big.classList.remove("is-pop"); void big.offsetWidth; big.classList.add("is-pop");
+    }
 
     // Vagas (painel e satélites do hero): as novas pulsam.
     const me = saved();
