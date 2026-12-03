@@ -56,7 +56,7 @@
     const missing = $("[data-missing]");
     if (count === null) missing.textContent = "A contagem ao vivo aparece aqui assim que o cadastro estiver ligado.";
     else if (count === 0) missing.innerHTML = "Ninguém se inscreveu ainda. <strong>Seja o primeiro testador do Orbity!</strong> Precisamos de no mínimo 12, e quanto mais, melhor.";
-    else if (!reached) missing.innerHTML = `Faltam <strong>${meta - count}</strong> para o mínimo de ${meta}. Quanto mais testadores, melhor!`;
+    else if (!reached) missing.innerHTML = `${meta - count === 1 ? "Falta" : "Faltam"} <strong>${meta - count}</strong> para o mínimo de ${meta}. Quanto mais testadores, melhor!`;
     else missing.innerHTML = `<strong>Mínimo de ${meta} batido${extra ? `, com +${extra} além dele` : ""}!</strong> A contagem continua: quanto mais testadores, mais problemas a gente encontra antes do lançamento.`;
 
     // Número grande: inscritos enquanto as inscrições estão abertas; dia do teste depois que ele abre.
