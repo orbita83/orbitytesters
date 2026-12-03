@@ -16,7 +16,7 @@
   const seatsList = $("[data-seats]");
   const sats = $$(".orbit--outer .sat");
   const caption = $("[data-orbit-caption]");
-  let state = null, lastFetch = 0, filledBefore = 0, pollTimer = null;
+  let state = null, lastFetch = 0, filledBefore = 0, countBefore = null, pollTimer = null;
 
   const STORE = "orbity-testers:v1";
   const saved = () => { try { return JSON.parse(localStorage.getItem(STORE)) || null; } catch { return null; } };
@@ -47,19 +47,27 @@
     bar.setAttribute("aria-valuenow", filled);
     $(".progress__fill", bar).style.setProperty("--value", Math.round((filled / meta) * 100));
 
+    // 12 é o mínimo da Google Play, não um limite: a contagem continua depois dele.
+    const reached = count !== null && count >= meta;
+    $("[data-meter-suffix]").innerHTML = reached
+      ? `inscritos · mínimo de <span data-meta>${meta}</span> batido`
+      : `de no mínimo <span data-meta>${meta}</span>`;
+    const extra = reached ? count - meta : 0;
     const missing = $("[data-missing]");
     if (count === null) missing.textContent = "A contagem ao vivo aparece aqui assim que o cadastro estiver ligado.";
-    else if (count === 0) missing.innerHTML = "Ninguém se inscreveu ainda. <strong>Seja o primeiro testador do Orbity!</strong>";
-    else if (count < meta) missing.innerHTML = `Faltam <strong>${meta - count}</strong> ${meta - count === 1 ? "testador" : "testadores"} para a meta.`;
-    else missing.innerHTML = "<strong>Meta batida!</strong> Mais testadores continuam ajudando a encontrar problemas.";
+    else if (count === 0) missing.innerHTML = "Ninguém se inscreveu ainda. <strong>Seja o primeiro testador do Orbity!</strong> Precisamos de no mínimo 12, e quanto mais, melhor.";
+    else if (!reached) missing.innerHTML = `Faltam <strong>${meta - count}</strong> para o mínimo de ${meta}. Quanto mais testadores, melhor!`;
+    else missing.innerHTML = `<strong>Mínimo de ${meta} batido${extra ? `, com +${extra} além dele` : ""}!</strong> A contagem continua: quanto mais testadores, mais problemas a gente encontra antes do lançamento.`;
 
     // Número grande: inscritos enquanto as inscrições estão abertas; dia do teste depois que ele abre.
     const big = $("[data-big]");
     const before = big.textContent;
     if (phase === "inscricoes") {
       big.textContent = count ?? "–";
-      $("[data-big-total]").textContent = `/${meta}`;
-      $("[data-big-label]").textContent = count === 0 ? "nenhum testador ainda" : count === 1 ? "testador inscrito" : "testadores inscritos";
+      $("[data-big-total]").textContent = reached ? "" : `/${meta}`;
+      $("[data-big-label]").textContent = count === 0 ? "nenhum testador ainda"
+        : reached ? "testadores inscritos · mínimo batido!"
+        : count === 1 ? "testador inscrito" : "testadores inscritos";
     } else {
       big.textContent = s?.dia ?? 0;
       $("[data-big-total]").textContent = "/14";
@@ -80,18 +88,19 @@
       sat.classList.toggle("is-new", i < filled && i >= filledBefore && !reduce.matches);
       sat.classList.toggle("sat--you", !me && i === filled && filled < 12);
     });
-    if (count !== null && filled > filledBefore && filledBefore > 0) {
+    if (count !== null && countBefore !== null && count > countBefore) {
       live.classList.remove("is-bump"); void live.offsetWidth; live.classList.add("is-bump");
     }
     filledBefore = filled;
+    countBefore = count;
     if (caption) {
       caption.innerHTML = count === null
-        ? "12 vagas em órbita, <span>uma é sua</span>"
+        ? "No mínimo 12 em órbita, <span>e uma vaga é sua</span>"
         : count === 0
-          ? "12 vagas em órbita, <span>a primeira pode ser sua</span>"
-        : filled >= 12
-          ? `${count} testadores em órbita. <span>${me ? "Você é um deles!" : "Ainda dá para entrar"}</span>`
-          : `${filled} de 12 vagas preenchidas, <span>${me ? "uma é sua!" : "a próxima pode ser sua"}</span>`;
+          ? "No mínimo 12 em órbita, <span>a primeira vaga pode ser sua</span>"
+        : reached
+          ? `${count} testadores em órbita! <span>${me ? "Você é um deles." : "Quanto mais, melhor: ainda dá para entrar"}</span>`
+          : `${count} de no mínimo 12 em órbita, <span>${me ? "uma vaga é sua!" : "a próxima pode ser sua"}</span>`;
     }
     renderUpdated();
     document.dispatchEvent(new CustomEvent("orbity:status", { detail: s }));

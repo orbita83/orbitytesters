@@ -293,7 +293,7 @@
     7: "<strong>Dia 7.</strong> Metade do caminho. Se algo estiver estranho, conta pra gente.",
     10: "<strong>Dia 10.</strong> Sua constelação já tem forma. Continue com o app instalado.",
     13: "<strong>Dia 13.</strong> Falta pouco. Esse é um bom momento para mandar seu feedback.",
-    14: "<strong>Dia 14.</strong> Missão cumprida! Com 12 testadores, o Orbity pode pedir acesso à produção.",
+    14: "<strong>Dia 14.</strong> Missão cumprida! Com no mínimo 12 testadores, o Orbity pode pedir acesso à produção.",
   };
   function renderJourney() {
     const d = Number(range.value);
