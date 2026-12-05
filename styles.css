@@ -620,7 +620,125 @@ h3 { font-size: var(--font-card-title-size); font-weight: var(--font-card-title-
 }
 .todo__item label { flex: 1; min-width: 12rem; display: grid; cursor: pointer; }
 .todo__item label span { color: var(--color-on-surface-variant); font-size: var(--font-body-sm-size); }
-.todo__item.is-ready { border-color: var(--color-success); }
+/* Item "Liberar seu acesso": o círculo reflete o progresso da seção #acesso. */
+.todo__mark { flex: none; display: grid; place-items: center; width: var(--target-min-size); height: var(--target-min-size); }
+.todo__mark::before { content: ""; width: var(--navbar-icon-size); height: var(--navbar-icon-size); border-radius: 50%; border: var(--focus-ring-width) solid var(--button-bg); }
+.todo__item.is-done .todo__mark::before {
+  background: var(--button-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FAF9FF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 12.5 3.2 3.2L17 9'/%3E%3C/svg%3E") center / 80% no-repeat;
+}
+.todo__text { flex: 1; min-width: 12rem; display: grid; }
+.todo__text span { color: var(--color-on-surface-variant); font-size: var(--font-body-sm-size); }
+.todo__item.is-done { border-color: var(--color-success); }
+.text-link { color: var(--color-focus); }
+
+/* ---------- Acesso em 3 passos: o planeta viaja até o celular a cada passo marcado ---------- */
+.access { --done: 0; padding: var(--space-32); border-radius: var(--radius-sheet); background: var(--gradient-sheet); border-color: var(--cosmic-border-sheet); }
+
+.voyage { position: relative; height: 4.5rem; margin: 0 var(--space-32) var(--space-sm); }
+.voyage__path { position: absolute; left: 0; right: 0; top: 50%; height: var(--achievement-progress-height); margin-top: calc(var(--achievement-progress-height) / -2); border-radius: var(--space-4); background: var(--progress-track); overflow: hidden; }
+.voyage__fill { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(calc(var(--done) / 3)); background: linear-gradient(90deg, var(--cosmic-progress), var(--color-focus)); transition: transform calc(var(--motion-duration-medium) * 3) var(--ease); }
+.voyage__stop {
+  /* --lit vale 1 quando o planeta já passou por esta parada. */
+  --lit: clamp(0, calc(var(--done) - var(--at) + 1), 1);
+  position: absolute; top: 50%; left: calc(var(--at) / 3 * 100%); transform: translate(-50%, -50%);
+  width: var(--space-16); height: var(--space-16); border-radius: 50%;
+  background: color-mix(in srgb, var(--color-focus) calc(var(--lit) * 100%), var(--navbar-bg));
+  border: 2px solid color-mix(in srgb, var(--color-on-surface) calc(var(--lit) * 100%), var(--color-border-control));
+  transition: background-color var(--motion-duration-medium) var(--ease) calc(var(--motion-duration-medium) * 2);
+}
+.voyage__stop--phone {
+  display: grid; place-items: center; width: var(--target-min-size); height: var(--target-min-size); border-radius: var(--radius-md);
+  background: var(--navbar-bg); border-color: var(--color-border-control);
+}
+.voyage__stop--phone svg { width: var(--navbar-icon-size); fill: none; stroke: var(--color-on-surface-variant); stroke-width: 2; stroke-linecap: round; }
+.access.is-complete .voyage__stop--phone { border-color: var(--color-success); background: var(--color-action-subtle); animation: pop calc(var(--motion-duration-medium) * 2) var(--ease) calc(var(--motion-duration-medium) * 3); }
+.access.is-complete .voyage__stop--phone svg { stroke: var(--color-on-surface); }
+.voyage__ship {
+  position: absolute; top: 50%; left: calc(var(--done) / 3 * 100%);
+  width: auto; height: 2.75rem; translate: -50% -60%;
+  transition: left calc(var(--motion-duration-medium) * 3) var(--ease);
+  animation: drift var(--motion-planet-pulse) ease-in-out infinite alternate;
+}
+.access.is-complete .voyage__ship { opacity: 0; transition: left calc(var(--motion-duration-medium) * 3) var(--ease), opacity var(--motion-duration-medium) var(--ease) calc(var(--motion-duration-medium) * 3); }
+@keyframes drift { from { transform: translateY(calc(-1 * var(--space-4))) rotate(-6deg); } to { transform: translateY(var(--space-4)) rotate(4deg); } }
+.access__status { text-align: center; margin-bottom: var(--space-lg); color: var(--color-on-surface-variant); font-size: var(--font-label-size); font-weight: var(--font-label-weight); }
+
+.stations { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); counter-reset: none; }
+.station {
+  display: flex; flex-direction: column; gap: var(--space-sm);
+  padding: var(--space-lg); border-radius: var(--radius-lg);
+  background: var(--color-surface); border: 2px solid var(--cosmic-border-card);
+  transition: border-color var(--motion-duration-medium) var(--ease), background-color var(--motion-duration-medium) var(--ease), transform var(--motion-duration-medium) var(--ease);
+}
+.station:hover { transform: translateY(calc(-1 * var(--space-4))); }
+.station.is-current { border-color: var(--color-focus); background: var(--color-action-subtle); }
+.station.is-done { border-color: var(--color-success); }
+.station__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+.station__num {
+  display: grid; place-items: center; width: var(--target-min-size); height: var(--target-min-size); border-radius: 50%;
+  background: var(--navbar-bg); border: 2px solid var(--color-border-control);
+  font-size: var(--font-card-title-size); font-weight: 700;
+  transition: background-color var(--motion-duration-medium) var(--ease), border-color var(--motion-duration-medium) var(--ease);
+}
+.station.is-current .station__num { border-color: var(--color-focus); }
+.station.is-done .station__num { background: var(--button-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FAF9FF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 12.5 3.2 3.2L17 9'/%3E%3C/svg%3E") center / 55% no-repeat; border-color: var(--button-bg); animation: pop var(--motion-duration-medium) var(--ease); }
+.station.is-done .station__num span { visibility: hidden; }
+.station__icon { display: grid; place-items: center; width: var(--target-min-size); height: var(--target-min-size); border-radius: var(--radius-md); background: var(--color-action-subtle); }
+.station__icon svg { width: var(--navbar-icon-size); fill: none; stroke: var(--cosmic-icon-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.station.is-current .station__icon, .station.is-current .mail-chip { background: var(--color-surface); }
+.station.is-current .station__icon svg { animation: nudge-up calc(var(--motion-planet-pulse) / 2) var(--ease) infinite alternate; }
+@keyframes nudge-up { to { transform: translateY(calc(-1 * var(--space-4))); } }
+.station p { color: var(--color-on-surface-variant); font-size: var(--font-body-sm-size); line-height: var(--font-body-sm-line-height); }
+.station p strong { color: var(--color-on-surface); }
+.station .button { margin-top: auto; }
+.station.is-done .button { background: transparent; color: var(--color-on-surface); box-shadow: none; border: var(--border-width-thin) solid var(--color-border-control); }
+.station.is-done .button:hover { background: var(--color-action-subtle); }
+
+.mail-chip {
+  display: inline; padding: 0 var(--space-4); border: 0; border-radius: var(--space-4); cursor: copy;
+  background: var(--color-action-subtle); color: var(--color-on-surface); font-size: inherit; font-weight: 500; overflow-wrap: anywhere;
+}
+.mail-chip:hover { text-decoration: underline; }
+
+/* "Já fiz": caixa de marcar de 48 dp; pisca depois que o link do passo foi aberto. */
+.station__done { position: relative; display: flex; align-items: center; gap: var(--space-sm); min-height: var(--target-min-size); cursor: pointer; font-size: var(--font-label-size); font-weight: var(--font-label-weight); }
+.station__done input {
+  -webkit-appearance: none; appearance: none; flex: none; margin: 0; cursor: pointer;
+  width: var(--space-24); height: var(--space-24); border-radius: var(--space-8);
+  border: 2px solid var(--color-border-control); display: grid; place-items: center;
+  transition: background-color var(--motion-duration-short) var(--ease), border-color var(--motion-duration-short) var(--ease);
+}
+.station__done::before { content: ""; position: absolute; left: calc((var(--space-24) - var(--target-min-size)) / 2); width: var(--target-min-size); height: var(--target-min-size); }
+.station__done input:checked {
+  background: var(--color-success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23030417' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 12.5 3.2 3.2L17 9'/%3E%3C/svg%3E") center / 85% no-repeat;
+  border-color: var(--color-success); animation: pop var(--motion-duration-medium) var(--ease);
+}
+.station.is-visited:not(.is-done) .station__done { color: var(--color-focus); }
+.station.is-visited:not(.is-done) .station__done input { border-color: var(--color-focus); animation: tap 1.2s var(--ease) infinite; }
+@keyframes tap { 50% { transform: scale(1.18); } }
+
+.arrival {
+  display: flex; align-items: center; gap: var(--space-lg); margin-top: var(--space-lg); padding: var(--space-lg);
+  border-radius: var(--radius-lg); background: var(--color-surface); border: 2px solid var(--color-success);
+  animation: step-in calc(var(--motion-duration-medium) * 2) var(--ease);
+}
+.arrival .success__burst { flex: none; margin: 0; }
+.arrival p { margin-top: var(--space-4); color: var(--color-on-surface-variant); font-size: var(--font-body-sm-size); }
+.arrival.is-quiet, .arrival.is-quiet .success__burst img { animation: none; }
+.arrival.is-quiet .success__burst span { display: none; }
+
+.access__help { margin-top: var(--space-lg); border-top: var(--border-width-thin) solid var(--cosmic-border-sheet); }
+.access__help summary {
+  display: flex; align-items: center; gap: var(--space-sm); min-height: var(--target-min-size); padding-top: var(--space-md);
+  cursor: pointer; list-style: none; font-weight: var(--font-label-weight); color: var(--color-on-surface-variant);
+}
+.access__help summary::-webkit-details-marker { display: none; }
+.access__help summary::before { content: "?"; display: grid; place-items: center; width: var(--size-icon-lg); height: var(--size-icon-lg); border-radius: 50%; background: var(--color-action-subtle); color: var(--color-focus); font-weight: 700; }
+.access__help summary:hover { color: var(--color-on-surface); }
+.access__help ul { display: grid; gap: var(--space-sm); padding-top: var(--space-sm); }
+.access__help li { padding-inline-start: var(--space-md); border-inline-start: 2px solid var(--cosmic-border-sheet); color: var(--color-on-surface-variant); font-size: var(--font-body-sm-size); line-height: var(--font-body-sm-line-height); }
+.access__help li strong { color: var(--color-on-surface); }
+.access__help a { color: var(--color-focus); }
 
 /* ---------- FAQ (abre com altura animada em app.js) ---------- */
 .faq { display: grid; gap: var(--space-sm); max-width: 48rem; }
@@ -698,10 +816,13 @@ h3 { font-size: var(--font-card-title-size); font-weight: var(--font-card-title-
 }
 @media (max-width: 62rem) {
   .live__grid { grid-template-columns: 1fr; gap: var(--space-lg); }
+  .stations { grid-template-columns: 1fr; }
   .live__days { justify-items: start; text-align: start; padding: var(--space-md) 0 0; border-inline-start: 0; border-top: var(--border-width-thin) solid var(--cosmic-border-sheet); }
 }
 @media (max-width: 40rem) {
-  .live, .wizard { padding: var(--space-lg) var(--space-md); }
+  .live, .wizard, .access { padding: var(--space-lg) var(--space-md); }
+  .voyage { margin-inline: var(--space-lg); }
+  .arrival { flex-direction: column; text-align: center; }
   .options { grid-template-columns: 1fr; }
   .stepper__label { font-size: var(--font-caption-size); }
   .wizard__nav [data-next] { min-width: 0; }

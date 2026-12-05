@@ -23,16 +23,16 @@ Edite a aba **Config**. O site lê a planilha a cada 20 segundos, então a mudan
 | --- | --- |
 | `status` | `inscricoes` enquanto a versão não está pronta · `aberto` quando o teste fechado for publicado · `encerrado` ao fim |
 | `inicio_teste` | Data do dia 1 do teste (AAAA-MM-DD). O site calcula "dia X de 14". |
-| `link_participacao` | Link de participação da Play Console (Teste fechado → Testadores → "Participar na Web"). Só aparece com `status = aberto`. |
-| `link_play` | Link do app na Play Store. |
+| `link_participacao` | Devolvido pela API, mas o site não usa mais: os links de acesso estão fixos em `index.html`. |
+| `link_play` | Idem. |
 | `meta` | Número mínimo de testadores (12). |
 
 O total de inscritos é contado automaticamente pela aba `Inscricoes` (e-mails repetidos contam uma vez).
 
 ## Liberar os testadores na Play Console
 
-Copie a coluna `Email` da aba `Inscricoes` para a lista de testadores do teste fechado na Play Console (ou para o Google Grupo usado como lista).
+Não é preciso copiar e-mails. O teste fechado usa o Google Grupo `teste-orbity@googlegroups.com` como lista de testadores, e cada pessoa entra no grupo sozinha pelos 3 passos da página. A aba `Inscricoes` serve para o contador ao vivo e para contato com quem se inscreveu.
 
 ## Privacidade
 
-O formulário informa o que é coletado (nome e e-mail Google), para quê (liberar o acesso ao teste e avisar quando ele abrir) e como pedir a exclusão (suporte.orbity@gmail.com). A seção "Inscrição de testadores" da política em https://orbita83.github.io/Orbity/privacidade/#testadores descreve este cadastro; mantenha as duas coisas alinhadas se o formulário mudar.
+O formulário informa o que é coletado (nome e e-mail Google), para quê (acompanhar o teste e mandar avisos sobre ele) e como pedir a exclusão (suporte.orbity@gmail.com). A seção "Inscrição de testadores" da política em https://orbita83.github.io/Orbity/privacidade/#testadores descreve este cadastro; mantenha as duas coisas alinhadas se o formulário mudar.
