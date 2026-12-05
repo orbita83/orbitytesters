@@ -287,7 +287,7 @@
   const out = $("#dia-out");
   const msg = $(".journey__msg");
   const messages = {
-    1: "<strong>Dia 1.</strong> Você aceita o convite e instala o Orbity pela Play Store. Primeira estrela acesa!",
+    1: "<strong>Dia 1.</strong> Você entra no grupo, vira testador e instala o Orbity pela Play Store. Primeira estrela acesa!",
     3: "<strong>Dia 3.</strong> Hora de criar suas tarefas e montar uma rotina de verdade.",
     5: "<strong>Dia 5.</strong> Experimente o modo foco numa sessão de estudo.",
     7: "<strong>Dia 7.</strong> Metade do caminho. Se algo estiver estranho, conta pra gente.",
@@ -352,9 +352,9 @@
   $$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(b.dataset.copy);
-      showSnack("E-mail copiado. É só colar no seu app de e-mail.");
+      showSnack(b.dataset.copyMsg || "E-mail copiado. É só colar no seu app de e-mail.");
     } catch {
-      showSnack(`Nosso e-mail: ${b.dataset.copy}`);
+      showSnack(`${b.dataset.copyLabel || "Nosso e-mail"}: ${b.dataset.copy}`);
     }
   }));
 })();

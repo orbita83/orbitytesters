@@ -11,7 +11,7 @@ O visual segue o **Orbity Design System (ODS)**, tema cósmico. Os valores não 
 | `index.html` | Página |
 | `styles.css` | Estilos e animações; usa as variáveis de `tokens.css` |
 | `app.js` | Céu animado, demonstração interativa do app, jornada de 14 dias, FAQ, copiar e-mail |
-| `signup.js` | Andamento ao vivo do teste fechado e passo a passo de inscrição |
+| `signup.js` | Andamento ao vivo do teste fechado, passo a passo de inscrição e os 3 passos de acesso |
 | `config.js` | URL do backend (Apps Script), intervalo de atualização e links |
 | `apps-script/` | Backend no Google Sheets: código e instruções de publicação |
 | `tokens.css` | Gerado do ODS (semânticos, cósmicos e de componente); não editar |
@@ -36,6 +36,16 @@ Ou informe outro caminho: `node scripts/sync-ods.mjs /caminho/para/Orbity`.
 Rode `node scripts/serve.mjs` e abra http://127.0.0.1:4173/. Não há etapa de build.
 
 Para testar o cadastro e o painel ao vivo sem o Google, abra http://127.0.0.1:4173/?api=/mock-api (backend falso em memória). Mude a fase com `/mock-api?status=aberto&dia=3` e some inscritos com `/mock-api?add=1`; a página atualiza sozinha em até 20 s.
+
+## Acesso ao app
+
+O acesso é feito pelo próprio testador, em 3 passos mostrados na seção `#acesso` da página:
+
+1. Entrar no grupo [teste-orbity](https://groups.google.com/g/teste-orbity) (`teste-orbity@googlegroups.com`), que é a lista de testadores do teste fechado na Play Console.
+2. Virar testador em https://play.google.com/apps/testing/io.github.orbita83.orbity.
+3. Instalar pela Play Store: https://play.google.com/store/apps/details?id=io.github.orbita83.orbity.
+
+Os links estão escritos direto em `index.html`. O progresso de cada pessoa fica salvo no navegador dela (`localStorage`, chave `orbity-acesso:v1`).
 
 ## Cadastro e andamento ao vivo
 

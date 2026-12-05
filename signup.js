@@ -25,8 +25,8 @@
   for (let i = 0; i < 12; i++) seatsList.append(document.createElement("li"));
 
   const PHASES = {
-    inscricoes: { chip: "Inscrições abertas", text: () => "Estamos reunindo os testadores. Quem se inscreve agora recebe o convite assim que a versão 0.1.0 abrir." },
-    aberto: { chip: "Teste em andamento", text: (s) => s.dia > 0 ? `Estamos no dia ${s.dia} de 14. Ainda dá tempo de entrar: inscreva-se e aceite o convite.` : "O teste fechado abriu! Inscreva-se e aceite o convite para participar." },
+    inscricoes: { chip: "Inscrições abertas", text: () => "Estamos reunindo os testadores da versão 0.1.0. Inscreva-se e libere seu acesso em 3 passos." },
+    aberto: { chip: "Teste em andamento", text: (s) => s.dia > 0 ? `Estamos no dia ${s.dia} de 14. Ainda dá tempo de entrar: inscreva-se e libere seu acesso em 3 passos.` : "O teste fechado abriu! Inscreva-se e libere seu acesso em 3 passos." },
     encerrado: { chip: "Teste concluído", text: () => "Os 14 dias terminaram. Obrigado a cada pessoa que testou o Orbity!" },
   };
 
@@ -296,10 +296,10 @@
     const first = me.nome.split(/\s+/)[0];
     $("[data-success-title]").textContent = `Você está na órbita, ${first}!`;
     $("[data-success-text]").textContent = me.pendente
-      ? `Abrimos um e-mail com seus dados. Assim que ele chegar, confirmamos sua inscrição em ${me.email}.`
+      ? `Abrimos um e-mail com seus dados para confirmar a inscrição. Enquanto isso, já dá para liberar seu acesso com a conta ${me.email}.`
       : me.jaInscrito
-        ? `Esse e-mail já estava inscrito. Você é o testador nº ${me.posicao}.`
-        : `Inscrição recebida! Você é o testador nº ${me.posicao}. O convite vai para ${me.email}.`;
+        ? `Esse e-mail já estava inscrito. Você é o testador nº ${me.posicao}. Falta só liberar o acesso, se ainda não liberou.`
+        : `Inscrição recebida! Você é o testador nº ${me.posicao}. Agora libere seu acesso com a conta ${me.email}.`;
     $$(".todo__item input").forEach((c) => (c.checked = (me.feitos || []).includes(c.id)));
     // Um novo testador acende um satélite.
     render();
@@ -314,21 +314,6 @@
     c.checked ? feitos.add(c.id) : feitos.delete(c.id);
     save({ ...me, feitos: [...feitos] });
   }));
-  document.addEventListener("orbity:status", (e) => {
-    const s = e.detail || {};
-    const part = $('[data-link="participacao"]');
-    const play = $('[data-link="play"]');
-    part.hidden = !s.linkParticipacao;
-    if (s.linkParticipacao) part.href = s.linkParticipacao;
-    play.hidden = !s.linkPlay;
-    if (s.linkPlay) play.href = s.linkPlay;
-    $('[data-todo="convite"]').classList.toggle("is-ready", !!s.linkParticipacao);
-    $('[data-todo-text="convite"]').textContent = s.linkParticipacao
-      ? "O teste abriu! Toque em “Tornar-se testador” com a mesma conta Google."
-      : s.status === "encerrado"
-        ? "Este ciclo do teste terminou. Avisaremos se houver um novo."
-        : "Vamos te avisar por e-mail quando o teste abrir.";
-  });
 
   $("[data-reset]").addEventListener("click", () => {
     save(null);
@@ -340,6 +325,54 @@
     render();
     go(1);
   });
+
+  /* =================== Acesso em 3 passos (grupo, testador, instalação) =================== */
+  // Progresso salvo neste navegador, separado da inscrição: quem já se inscreveu em outro aparelho também usa.
+  const ACCESS = "orbity-acesso:v1";
+  const access = $("[data-access]");
+  const ORDER = ["grupo", "testador", "instalar"];
+  const NEXT = { grupo: "entre no grupo", testador: "vire testador", instalar: "instale o app" };
+  const accessBoxes = $$("[data-access-step]", access);
+  const accessDone = () => { try { return new Set(JSON.parse(localStorage.getItem(ACCESS)) || []); } catch { return new Set(); } };
+  let accessBefore = null;
+
+  function renderAccess() {
+    const done = accessDone();
+    const n = ORDER.filter((k) => done.has(k)).length;
+    const next = ORDER.find((k) => !done.has(k));
+    access.style.setProperty("--done", n);
+    access.classList.toggle("is-complete", n === 3);
+    $$("[data-station]", access).forEach((st) => {
+      const k = st.dataset.station;
+      st.classList.toggle("is-done", done.has(k));
+      st.classList.toggle("is-current", k === next);
+    });
+    accessBoxes.forEach((c) => (c.checked = done.has(c.dataset.accessStep)));
+    $("[data-access-status]").textContent =
+      n === 0 ? "Nenhum passo feito ainda. Comece pelo grupo!"
+      : n === 3 ? "3 de 3 feitos. O Orbity chegou ao seu celular!"
+      : `${n} de 3 ${n === 1 ? "feito" : "feitos"}. Agora ${NEXT[next]}.`;
+    const finish = $("[data-access-finish]");
+    finish.hidden = n !== 3;
+    // A explosão de estrelas só toca quando o último passo acaba de ser marcado.
+    finish.classList.toggle("is-quiet", accessBefore === null || accessBefore === 3);
+    accessBefore = n;
+    $("[data-access-summary]").textContent =
+      n === 0 ? "3 passos rápidos: grupo, testador e instalação."
+      : n === 3 ? "Acesso liberado. Tudo pronto!"
+      : `${n} de 3 passos feitos. Continue de onde parou.`;
+    $('[data-todo="acesso"]').classList.toggle("is-done", n === 3);
+  }
+
+  accessBoxes.forEach((c) => c.addEventListener("change", () => {
+    const done = accessDone();
+    c.checked ? done.add(c.dataset.accessStep) : done.delete(c.dataset.accessStep);
+    try { localStorage.setItem(ACCESS, JSON.stringify([...done])); } catch {}
+    renderAccess();
+  }));
+  // Depois de abrir o link de um passo, o "já fiz" pisca para lembrar de marcar.
+  $$("[data-station-go]", access).forEach((a) => a.addEventListener("click", () => a.closest(".station").classList.add("is-visited")));
+  renderAccess();
 
   if (saved()) showSuccess({ focus: false });
   else go(1, { focus: false });
